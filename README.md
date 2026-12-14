@@ -3,7 +3,7 @@
 配信中にホットキー1つで「今の場面」を配信開始からの経過時刻付きでメモし、
 配信後に切り抜き候補リストを書き出せるWindowsツールです。
 
-- 言語/環境: VB.NET、.NET 11(net11.0-windows)WinForms
+- 言語/環境: VB.NET、.NET 10(net10.0-windows)WinForms
 - このリポジトリは無料版です。ライセンスはGPL-3.0です([LICENSE](LICENSE)参照)。
   有料版(980円、BOOTHで販売)は別ライセンス(EULA)で提供されます。
   チャプター文の自動整形・Discord共有・配信プロファイル・タグ付けは
@@ -47,17 +47,17 @@
 ## 動作環境
 
 - Windows 10 / 11 (64bit)
-- .NET 11 Desktop Runtime (x64)
-  未導入の場合は Microsoft 公式サイトから「.NET Desktop Runtime 11」を
+- .NET 10 Desktop Runtime (x64)
+  未導入の場合は Microsoft 公式サイトから「.NET Desktop Runtime 10」を
   インストールしてください。
 
 ## ビルド手順
 
-.NET 11 SDK が必要です。
+.NET 10 SDK が必要です。
 
 ```powershell
 dotnet build ClipMarker.vbproj -c Release
-.\bin\Release\net11.0-windows\ClipMarker.exe --selftest selftest-output
+.\bin\Release\net10.0-windows\ClipMarker.exe --selftest selftest-output
 ```
 
 `--selftest` は経過時刻の整形(1時間超え含む)、時計、テキスト/CSV書き出し、
