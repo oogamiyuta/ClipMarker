@@ -1,6 +1,6 @@
 ﻿; 切り抜きマーカー (無料版) Inno Setup スクリプト
 ; 先に build.ps1 で publish\ を作ってから、このファイルをコンパイルする。
-; 動作には .NET 11 Desktop Runtime (x64) が必要。
+; 動作には .NET 10 Desktop Runtime (x64) が必要。
 
 #define MyAppName "切り抜きマーカー (無料版)"
 #define MyAppVersion "1.0.0"
