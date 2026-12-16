@@ -10,8 +10,9 @@ Public Module ExportService
         If Not String.IsNullOrWhiteSpace(book.StreamTitle) Then
             sb.AppendLine(book.StreamTitle.Trim())
         End If
-        If Not String.IsNullOrWhiteSpace(book.TimeBase) Then
-            sb.AppendLine($"基準: {book.TimeBase.Trim()}")
+        Dim timeBaseSummary = book.TimeBaseSummary()
+        If Not String.IsNullOrWhiteSpace(timeBaseSummary) Then
+            sb.AppendLine($"基準: {timeBaseSummary}")
         End If
         If sb.Length > 0 Then sb.AppendLine()
         Dim index As Integer = 0
@@ -41,7 +42,8 @@ Public Module ExportService
                 marker.DisplayTitle(index),
                 If(marker.Comment, ""),
                 If(marker.Category, ""),
-                If(book.TimeBase, "")}
+                If(String.IsNullOrWhiteSpace(marker.TimeBase),
+                   If(book.TimeBase, ""), marker.TimeBase)}
             sb.AppendLine(String.Join(",", fields.Select(Function(f) EscapeCsvField(f))))
         Next
         Return sb.ToString().TrimEnd()

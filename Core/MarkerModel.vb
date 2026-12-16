@@ -8,6 +8,8 @@ Public Partial Class MarkerEntry
     Public Property Comment As String = ""
     ''' <summary>カテゴリ別ホットキーで付けた分類(笑い/神回など)。空なら未分類。</summary>
     Public Property Category As String = ""
+    ''' <summary>このメモの時刻基準(手動/OBS録画/OBS配信)。混在しても書き出しで誤表示しない。</summary>
+    Public Property TimeBase As String = ""
     Public Property CreatedAt As DateTime = DateTime.Now
 
     <JsonIgnore>
@@ -91,12 +93,15 @@ Public Partial Class MarkerBook
     End Function
 
     Public Function Add(elapsed As TimeSpan, title As String, comment As String,
-                        category As String) As MarkerEntry
+                        category As String,
+                        Optional markerTimeBase As String = "") As MarkerEntry
         Dim entry As New MarkerEntry With {
             .ElapsedSeconds = Math.Max(0.0, elapsed.TotalSeconds),
             .Title = If(title, "").Trim(),
             .Comment = If(comment, "").Trim(),
-            .Category = If(category, "").Trim()}
+            .Category = If(category, "").Trim(),
+            .TimeBase = If(String.IsNullOrWhiteSpace(markerTimeBase),
+                           If(TimeBase, ""), markerTimeBase.Trim())}
         Markers.Add(entry)
         Return entry
     End Function
@@ -116,6 +121,18 @@ Public Partial Class MarkerBook
         Dim target = Markers.FirstOrDefault(Function(m) m.Id = id)
         If target Is Nothing Then Return False
         Return Markers.Remove(target)
+    End Function
+
+    ''' <summary>書き出し見出し用の基準表示。全件同じならその値、混在なら混在と示す。</summary>
+    Public Function TimeBaseSummary() As String
+        Dim bases = Markers.Select(
+            Function(m) If(String.IsNullOrWhiteSpace(m.TimeBase),
+                           If(TimeBase, ""), m.TimeBase.Trim())).
+            Where(Function(b) Not String.IsNullOrWhiteSpace(b)).
+            Distinct().ToList()
+        If bases.Count = 0 Then Return If(TimeBase, "")
+        If bases.Count = 1 Then Return bases(0)
+        Return $"混在({String.Join("/", bases)})"
     End Function
 
     Public Function Sorted() As List(Of MarkerEntry)

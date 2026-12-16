@@ -233,6 +233,16 @@ Public Module SelfTestRunner
               TimeCorrection.ClampRetrospective(9999) = TimeCorrection.MaxRetrospectiveSeconds)
         Check("retrospective 負数は無効", TimeCorrection.ClampRetrospective(-1) = 0.0)
 
+        Dim mixed As New MarkerBook()
+        mixed.Add(TimeSpan.FromSeconds(10), "手動メモ", "", "", "手動")
+        mixed.Add(TimeSpan.FromSeconds(20), "OBSメモ", "", "", "OBS録画")
+        CheckEqual("timebase 混在表示", "混在(手動/OBS録画)", mixed.TimeBaseSummary())
+        Dim mixedCsv = ExportService.ToCsv(mixed)
+        Check("timebase CSVはメモごと", mixedCsv.Contains("手動メモ,,手動") OrElse
+              mixedCsv.Contains(",手動"), mixedCsv)
+        Check("timebase テキストは混在表示",
+              ExportService.ToText(mixed).Contains("基準: 混在(手動/OBS録画)"))
+
         Dim toast = MarkerToastText.Format(first, "OBS録画")
         Check("toast 文面", toast.Contains("1:40") AndAlso toast.Contains("[神回]") AndAlso
               toast.Contains("OBS録画基準"), toast)

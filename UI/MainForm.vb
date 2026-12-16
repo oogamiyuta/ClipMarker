@@ -56,6 +56,7 @@ Public Class MainForm
     Private _obsStatus As Label
     Private _obsConnectButton As Button
     Private _obsPolling As Boolean = False
+    Private _loadingSettings As Boolean = False
 
     Public Sub New()
         _settings = SettingsStore.LoadSettings(SettingsStore.DefaultSettingsPath())
@@ -331,6 +332,15 @@ Public Class MainForm
     End Sub
 
     Private Sub ApplyFeatureSettingsToUi()
+        _loadingSettings = True
+        Try
+            ApplyFeatureSettingsToUiCore()
+        Finally
+            _loadingSettings = False
+        End Try
+    End Sub
+
+    Private Sub ApplyFeatureSettingsToUiCore()
         _retrospectiveBox.Value = CDec(TimeCorrection.ClampRetrospective(
             _settings.RetrospectiveSeconds))
         _toastCheck.Checked = _settings.ShowToast
@@ -341,6 +351,7 @@ Public Class MainForm
     End Sub
 
     Private Sub OnFeatureSettingsChanged(sender As Object, e As EventArgs)
+        If _loadingSettings Then Return
         _settings.RetrospectiveSeconds = CDbl(_retrospectiveBox.Value)
         _settings.ShowToast = _toastCheck.Checked
         _settings.UseObsTimeBase = _obsCheck.Checked
@@ -491,7 +502,7 @@ Public Class MainForm
         Dim source As String = ""
         Dim rawElapsed = CurrentElapsed(DateTime.Now, source)
         Dim elapsed = TimeCorrection.Apply(rawElapsed, _settings.RetrospectiveSeconds)
-        Dim entry = _book.Add(elapsed, _titleBox.Text, _commentBox.Text, category)
+        Dim entry = _book.Add(elapsed, _titleBox.Text, _commentBox.Text, category, source)
         _book.StreamTitle = _streamTitleBox.Text.Trim()
         _book.TimeBase = source
         _titleBox.Clear()
