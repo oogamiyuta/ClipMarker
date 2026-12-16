@@ -9,12 +9,17 @@ Public Module ExportService
         Dim sb As New StringBuilder()
         If Not String.IsNullOrWhiteSpace(book.StreamTitle) Then
             sb.AppendLine(book.StreamTitle.Trim())
-            sb.AppendLine()
         End If
+        If Not String.IsNullOrWhiteSpace(book.TimeBase) Then
+            sb.AppendLine($"基準: {book.TimeBase.Trim()}")
+        End If
+        If sb.Length > 0 Then sb.AppendLine()
         Dim index As Integer = 0
         For Each marker In book.Sorted()
             index += 1
-            Dim line = $"{TimeFormat.FormatElapsed(marker.Elapsed)} {marker.DisplayTitle(index)}"
+            Dim category = If(String.IsNullOrWhiteSpace(marker.Category), "",
+                              $"[{marker.Category.Trim()}] ")
+            Dim line = $"{TimeFormat.FormatElapsed(marker.Elapsed)} {category}{marker.DisplayTitle(index)}"
             If Not String.IsNullOrWhiteSpace(marker.Comment) AndAlso
                Not String.Equals(marker.Comment.Trim(), marker.DisplayTitle(index), StringComparison.Ordinal) Then
                 line &= $" - {marker.Comment.Trim()}"
@@ -26,7 +31,7 @@ Public Module ExportService
 
     Public Function ToCsv(book As MarkerBook) As String
         Dim sb As New StringBuilder()
-        sb.AppendLine("経過時間,秒,タイトル,コメント")
+        sb.AppendLine("経過時間,秒,タイトル,コメント,カテゴリ,基準")
         Dim index As Integer = 0
         For Each marker In book.Sorted()
             index += 1
@@ -34,7 +39,9 @@ Public Module ExportService
                 TimeFormat.FormatElapsed(marker.Elapsed),
                 Math.Floor(marker.ElapsedSeconds).ToString(CultureInfo.InvariantCulture),
                 marker.DisplayTitle(index),
-                If(marker.Comment, "")}
+                If(marker.Comment, ""),
+                If(marker.Category, ""),
+                If(book.TimeBase, "")}
             sb.AppendLine(String.Join(",", fields.Select(Function(f) EscapeCsvField(f))))
         Next
         Return sb.ToString().TrimEnd()
