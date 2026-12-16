@@ -12,6 +12,22 @@ Public Partial Class AppSettings
     Public Property HotkeyModifiers As Integer = HotkeyMod.Control Or HotkeyMod.Shift
     ''' <summary>仮想キーコード。既定は M (0x4D)。</summary>
     Public Property HotkeyKey As Integer = &H4D
+    ''' <summary>カテゴリ別ホットキー(既定 Ctrl+Shift+1〜4)。</summary>
+    Public Property CategoryHotkeys As List(Of CategoryHotkeySetting) = CategoryHotkeyHelper.Defaults()
+    ''' <summary>直前マーカー取消ホットキーの修飾キー。既定 Ctrl+Shift。</summary>
+    Public Property UndoHotkeyModifiers As Integer = HotkeyMod.Control Or HotkeyMod.Shift
+    ''' <summary>直前マーカー取消ホットキー。既定 U (0x55)。</summary>
+    Public Property UndoHotkeyKey As Integer = &H55
+    ''' <summary>遡り補正(秒)。押した時刻からこの秒数だけ前を記録する。0で無効。</summary>
+    Public Property RetrospectiveSeconds As Double = 5.0
+    ''' <summary>キャプチャに映らない登録確認トーストを出すか。</summary>
+    Public Property ShowToast As Boolean = True
+    ''' <summary>OBS録画/配信の経過時間を基準にするか(未接続時は手動基準)。</summary>
+    Public Property UseObsTimeBase As Boolean = False
+    Public Property ObsHost As String = "127.0.0.1"
+    Public Property ObsPort As Integer = 4455
+    ''' <summary>obs-websocketのパスワード(平文保存。他人と共有しないこと)。</summary>
+    Public Property ObsPassword As String = ""
 End Class
 
 ''' <summary>設定とメモ自動保存の読み書き。</summary>

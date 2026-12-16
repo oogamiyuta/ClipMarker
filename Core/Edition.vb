@@ -73,4 +73,36 @@ Public Module EditionGate
         End Get
     End Property
 
+    ' --- カテゴリ/OBS基準/トースト/遡り補正は無料版でも使える ---
+    Public ReadOnly Property CanUseCategoryHotkeys As Boolean
+        Get
+            Return True
+        End Get
+    End Property
+
+    Public ReadOnly Property CanUseObsTimeBase As Boolean
+        Get
+            Return True
+        End Get
+    End Property
+
+    ' --- 編集ソフト用出力/重要度/OBS自動同期は有料版のみ ---
+    Public ReadOnly Property CanUseEditorExport As Boolean
+        Get
+            Return False
+        End Get
+    End Property
+
+    Public ReadOnly Property CanUseImportanceHotkeys As Boolean
+        Get
+            Return False
+        End Get
+    End Property
+
+    Public ReadOnly Property CanUseObsAutoSync As Boolean
+        Get
+            Return False
+        End Get
+    End Property
+
 End Module
